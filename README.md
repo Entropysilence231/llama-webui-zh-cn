@@ -42,6 +42,8 @@ llama-server -m /path/to/model.gguf -ngl 99 -fa on -c 32768 -np 1 \
 
 如果服务不是跑在 `127.0.0.1:8080`：`BASE_URL=http://127.0.0.1:8081 ./install.sh`。
 
+Windows 上不用 bash：直接用 `install.ps1`，步骤见下方「[Windows 使用说明](#windows-使用说明)」。
+
 ## 手动步骤（等价于 install.sh）
 
 ```bash
@@ -55,11 +57,50 @@ python3 scripts/apply_zh.py
 llama-server ... --path "$PWD/webui-zh"
 ```
 
+## Windows 使用说明
+
+Windows 上用 PowerShell 即可，逻辑和 bash 版完全一样（`install.sh` 只适用于 bash / WSL）。
+
+前提：Windows 10/11 x64、已装 Python 3（`python --version` 能跑）、`llama-server.exe` 能启动
+（官方 llama.cpp 的 Windows 包，或 PrismML fork 的 `llama-prism-*-bin-win-vulkan-x64.zip` / `bin-win-hip-radeon-x64.zip` 都行）。
+
+```powershell
+cd D:\path\to\llama-webui-zh-cn
+
+# 1) 先让 llama-server 以英文界面跑起来（不要带 --path），确认 http://127.0.0.1:8080 能打开
+
+# 2) 一键：镜像英文原版 + 生成 webui-zh\（等价于 ./install.sh）
+.\install.ps1
+#    服务不在 8080：先 $env:BASE_URL = "http://127.0.0.1:8081" 再 .\install.ps1
+#    被 PowerShell 执行策略拦截时：powershell -ExecutionPolicy Bypass -File .\install.ps1
+
+# 3) 关掉 llama-server，重新启动并挂载中文界面（路径按实际改；含空格请加引号）
+llama-server.exe -m D:\models\model.gguf -ngl 99 -fa on -c 32768 -np 1 `
+  --host 127.0.0.1 --port 8080 `
+  --path "D:\path\to\llama-webui-zh-cn\webui-zh"
+```
+
+然后打开 <http://127.0.0.1:8080>，首次建议 `Ctrl+Shift+R`；还是英文就访问 `/reset.html`。
+
+手动步骤（等价于 `install.ps1`）：
+
+```powershell
+$env:BASE_URL = "http://127.0.0.1:8080"
+$env:NO_PROXY = "127.0.0.1,localhost"   # 开了系统代理时，避免把本机请求绕进代理
+python scripts\mirror_en.py
+python scripts\apply_zh.py
+```
+
+> 已在 Windows x64 上实测：PrismML fork `prism-b12232-f702476`（Windows HIP/ROCm 7.2 版，AMD RX 7900 GRE），
+> `mirror_en.py` 镜像 59 个文件、`apply_zh.py` 替换 502 组词条；重启加 `--path` 后页面为 `<html lang="zh-CN">`、bundle 为中文。
+> 升级运行时后重新汉化的流程不变：先去掉 `--path` 以英文启动 → 跑 `.\install.ps1` → 再加回 `--path`。
+
 ## 目录结构
 
 ```
 .
-├── install.sh                 # 一键：镜像 + 生成
+├── install.sh                 # Linux/macOS 一键：镜像 + 生成
+├── install.ps1                # Windows 一键：镜像 + 生成
 ├── scripts/
 │   ├── mirror_en.py           # 从运行中的 llama-server 抓取原版静态资源
 │   ├── apply_zh.py            # 生成简中 webui-zh/
@@ -80,6 +121,7 @@ llama.cpp 每次发版，前端 bundle 的文件名哈希会变，但本项目�
 # 2) 先临时去掉 --path 启动 llama-server（镜像源必须是英文界面）
 # 3) 重新镜像 + 重新生成：
 ./install.sh
+#    Windows 用：.\install.ps1
 # 4) 重启 llama-server，恢复 --path（不变）
 ```
 
@@ -100,7 +142,7 @@ llama.cpp 每次发版，前端 bundle 的文件名哈希会变，但本项目�
 - 只负责"翻译"，依赖官方 UI 的静态资源结构；上游 UI 大改（组件/路由重构）时需要更新词表。
 - 模型名、`MCP`、`JSON`、`token`、采样参数名（`top_k` 等）、API 字段名保留英文——这些是通用技术术语，翻译反而不便使用。
 - 不修改功能代码，所以若某个文案是服务端下发或第三方组件内置的（如 KaTeX、Mermaid 内部提示），不在汉化范围内。
-- 已在 `prism-b12232-f702476`（PrismML fork，新版 UI，浅色/深色主题）+ Firefox / Chrome 上验证；其他版本理论可用，词表命中率可能略有差异（脚本会打印未命中数量，属正常）。
+- 已在 `prism-b12232-f702476`（PrismML fork，新版 UI，浅色/深色主题）+ Firefox / Chrome 上验证；Windows x64 同样验证通过（见「Windows 使用说明」）。其他版本理论可用，词表命中率可能略有差异（脚本会打印未命中数量，属正常）。
 
 ## 致谢与许可
 
