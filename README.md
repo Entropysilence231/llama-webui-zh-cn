@@ -1,5 +1,7 @@
 # llama.cpp WebUI 简体中文语言包（新版 UI）
 
+**简体中文** | [English](README.en.md)
+
 把 llama.cpp 的**新版 WebUI**（SvelteKit 界面，`tools/ui`，2026 年版，如 `b12232`）汉化成简体中文，顺带支持 [PrismML-eng/llama.cpp](https://github.com/PrismML-eng/llama.cpp) fork（例如 `prism-b12232-f702476`）。
 
 **不重新编译前端、不改一行功能代码**：只对官方静态 UI 的 `bundle.*.js` 做上下文精确的字面量替换，生成 `webui-zh/` 目录，启动 `llama-server` 时加 `--path` 挂载即可；想回退英文删掉目录、去掉参数就行。
